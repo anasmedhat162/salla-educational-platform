@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isTeacher(uid) {
+      return signedIn() && uid == request.auth.uid
+        && get(/databases/$(database)/documents/profiles/$(uid)).data.role == 'teacher';
+    }
+
+    // بيانات عامة لازمة لعرض أسماء المعلمين والإحصائيات. لا تحفظ البريد أو كلمة المرور هنا.
+    match /profiles/{uid} {
+      allow read: if true;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','name','role','subject','createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.name is string
+        && request.resource.data.role in ['student','teacher'];
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if false;
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if true;
+      allow create: if signedIn() && isTeacher(request.resource.data.teacherId);
+      allow update, delete: if signedIn() && resource.data.teacherId == request.auth.uid
+        && isTeacher(request.auth.uid);
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if true;
+      allow create: if signedIn() && isTeacher(request.resource.data.teacherId);
+      allow update, delete: if signedIn() && resource.data.teacherId == request.auth.uid
+        && isTeacher(request.auth.uid);
+    }
+
+    // مفاتيح الإجابات لا يقرأها إلا المعلم صاحب الاختبار.
+    match /quizKeys/{quizId} {
+      allow read: if signedIn() && resource.data.teacherId == request.auth.uid;
+      allow create: if signedIn() && isTeacher(request.resource.data.teacherId);
+      allow update, delete: if signedIn() && resource.data.teacherId == request.auth.uid
+        && isTeacher(request.auth.uid);
+    }
+
+    match /results/{resultId} {
+      allow read: if signedIn() && (resource.data.studentId == request.auth.uid || resource.data.teacherId == request.auth.uid);
+      allow create, update, delete: if false; // تُنشأ النتائج من Cloud Function الموثوقة فقط.
+    }
+  }
+}

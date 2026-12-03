@@ -1,0 +1,11 @@
+{
+  "name": "sala-education-functions",
+  "description": "Cloud Functions for Sala Educational Platform",
+  "scripts": { "serve": "firebase emulators:start --only functions", "deploy": "firebase deploy --only functions" },
+  "engines": {
+  "node": "26.x"
+},
+  "main": "index.js",
+  "dependencies": { "firebase-admin": "^12.7.0", "firebase-functions": "^6.1.1" },
+  "private": true
+} 

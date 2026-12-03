@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="icon.png">
+  <meta name="description" content="منصة تعليمية لإدارة الدروس والاختبارات ومتابعة الطلاب والمعلمين.">
+  <meta name="theme-color" content="#3157d5">
+
+  <title> منصة سلا التعليمية </title>
+  <style>
+    /* =========================================
+       1. تنسيقات عامة وأساسية
+       ========================================= */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background-color: #f8fafc; color: #1e293b; min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* =========================================
+       2. شريط التنقل العلوي (Navbar)
+       ========================================= */
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background-color: #ffffff; padding: 15px 50px;
+      box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.06);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .logo a { text-decoration: none; font-size: 22px; font-weight: 800; color: #2563eb; cursor: pointer; }
+    .nav-links { display: flex; gap: 25px; }
+    .nav-links a { text-decoration: none; color: #334155; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+    .nav-links a:hover, .nav-links a.active-link { color: #2563eb; }
+    .auth-buttons { display: flex; align-items: center; gap: 15px; }
+    .btn-login { text-decoration: none; color: #2563eb; font-weight: 600; font-size: 15px; cursor: pointer; }
+    .btn-signup {
+      text-decoration: none; background-color: #2563eb; color: #ffffff;
+      font-weight: 600; font-size: 15px; padding: 10px 20px; border-radius: 8px;
+      box-shadow: 0px 4px 10px rgba(37, 99, 235, 0.25); cursor: pointer; transition: 0.3s;
+    }
+    .btn-signup:hover { background-color: #1d4ed8; }
+
+    /* =========================================
+       3. تنسيقات الصفحة الرئيسية (Home View)
+       ========================================= */
+    .hero { display: flex; align-items: center; justify-content: space-between; padding: 60px 50px; max-width: 1300px; margin: 0 auto; gap: 40px; min-height: 75vh; }
+    .hero-content { flex: 1; max-width: 600px; }
+    .hero-content h1 { font-size: 42px; line-height: 1.3; margin-bottom: 20px; font-weight: 800; }
+    .hero-content p { font-size: 18px; color: #475569; line-height: 1.7; margin-bottom: 35px; }
+    .hero-buttons { display: flex; gap: 15px; }
+    .btn-primary { text-decoration: none; background-color: #2563eb; color: #fff; font-size: 16px; font-weight: 600; padding: 14px 30px; border-radius: 10px; box-shadow: 0 6px 15px rgba(37,99,235,0.3); cursor: pointer; border: none; }
+    .btn-primary:hover { background-color: #1d4ed8; }
+    .btn-secondary { text-decoration: none; background-color: #fff; color: #2563eb; border: 2px solid #2563eb; font-size: 16px; font-weight: 600; padding: 12px 28px; border-radius: 10px; cursor: pointer; }
+    .btn-secondary:hover { background-color: #eff6ff; }
+    .hero-image { flex: 1; display: flex; justify-content: center; }
+    .hero-image img { width: 100%; max-width: 500px; border-radius: 20px; box-shadow: -10px 15px 30px rgba(0,0,0,0.08); }
+
+    .stats-section { padding: 20px 50px; max-width: 1100px; margin: 0 auto 60px auto; }
+    .stats-container { display: flex; justify-content: space-around; align-items: center; background: #fff; padding: 35px 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+    .stat-item { text-align: center; flex: 1; }
+    .stat-item h3 { font-size: 36px; font-weight: 800; color: #2563eb; margin-bottom: 8px; }
+    .stat-item p { font-size: 16px; font-weight: 600; color: #64748b; }
+    .stat-divider { width: 1px; height: 50px; background-color: #e2e8f0; }
+
+    .section-container { padding: 60px 50px; max-width: 1300px; margin: 0 auto; }
+    .section-header { text-align: center; max-width: 650px; margin: 0 auto 45px auto; }
+    .section-header h2 { font-size: 34px; font-weight: 800; margin-bottom: 12px; }
+    .section-header p { font-size: 17px; color: #64748b; line-height: 1.6; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+    .card-box { background: #fff; padding: 30px 25px; border-radius: 16px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.04); border: 1px solid #f1f5f9; transition: 0.3s; }
+    .card-box:hover { transform: translateY(-6px); box-shadow: 0 15px 30px rgba(37,99,235,0.12); }
+    .feature-icon { width: 65px; height: 65px; background: #eff6ff; color: #2563eb; font-size: 30px; display: flex; align-items: center; justify-content: center; border-radius: 14px; margin: 0 auto 20px auto; }
+    .step-number { width: 55px; height: 55px; background: #2563eb; color: #fff; font-size: 24px; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; }
+
+    /* =========================================
+       4. بطاقات المعلمين والبحث
+       ========================================= */
+    .search-header { background: #fff; padding: 45px 20px; text-align: center; border-bottom: 1px solid #e2e8f0; }
+    .search-input { width: 100%; max-width: 550px; padding: 14px 20px; font-size: 16px; border: 2px solid #cbd5e1; border-radius: 12px; outline: none; margin: 20px auto; display: block; }
+    .filter-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .filter-btn { padding: 8px 18px; border: 1px solid #cbd5e1; background: #fff; color: #475569; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .filter-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .teacher-avatar { width: 80px; height: 80px; background: #2563eb; color: #fff; font-size: 32px; font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px auto; }
+    .subject-badge { display: inline-block; background: #eff6ff; color: #2563eb; font-size: 14px; font-weight: 600; padding: 5px 14px; border-radius: 20px; margin: 10px 0; }
+
+    /* =========================================
+       5. بوابات التسجيل ولوحات التحكم
+       ========================================= */
+    .gate-wrapper { display: flex; justify-content: center; align-items: center; min-height: 85vh; padding: 30px 20px; }
+    .auth-container { background: #fff; width: 100%; max-width: 480px; padding: 40px 35px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    .auth-tabs { display: flex; background: #f1f5f9; border-radius: 10px; padding: 5px; margin-bottom: 25px; }
+    .tab-btn { flex: 1; padding: 10px; border: none; background: transparent; font-size: 15px; font-weight: 600; color: #64748b; border-radius: 8px; cursor: pointer; }
+    .tab-btn.active { background: #fff; color: #2563eb; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .form-group { margin-bottom: 16px; text-align: right; }
+    .form-group label { display: block; font-size: 14px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; outline: none; }
+    .btn-submit { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .btn-submit:hover { background: #1d4ed8; }
+
+    .dashboard-wrapper { display: flex; min-height: 90vh; }
+    .sidebar { width: 260px; background: #1e293b; color: #fff; padding: 25px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+    .nav-menu { list-style: none; }
+    .nav-menu li { margin-bottom: 10px; }
+    .nav-menu button { width: 100%; text-align: right; background: transparent; border: none; color: #cbd5e1; padding: 12px 15px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .nav-menu button:hover, .nav-menu button.active { background-color: #2563eb; color: #fff; }
+    .logout-btn { background: #ef4444; color: #fff; text-align: center; padding: 12px; border-radius: 8px; font-size: 15px; border: none; font-weight: 600; cursor: pointer; width: 100%; margin-top: 20px; }
+    .main-content { flex: 1; padding: 30px 40px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 20px 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 30px; }
+    .dash-box { background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 20px; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 15px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 12px; }
+    .lesson-link { display: inline-block; margin-top: 8px; margin-left: 10px; background: #fff; border: 1px solid #cbd5e1; padding: 7px 14px; border-radius: 8px; color: #2563eb; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+    /* =========================================
+       6. التذييل (Footer) والتجاوب
+       ========================================= */
+    .footer { background-color: #1e293b; color: #f8fafc; padding-top: 50px; }
+    .footer-container { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 40px; max-width: 1250px; margin: 0 auto; padding: 0 50px 40px 50px; }
+    .footer-bottom { background-color: #0f172a; text-align: center; padding: 20px; font-size: 14px; color: #94a3b8; }
+
+    @media (max-width: 900px) {
+      .navbar { padding: 15px 20px; flex-wrap: wrap; gap: 15px; }
+      .hero { flex-direction: column; text-align: center; padding: 40px 20px; }
+      .hero-buttons { justify-content: center; }
+      .grid-4, .grid-3, .stats-container, .footer-container { grid-template-columns: 1fr; flex-direction: column; gap: 20px; }
+
+      .footer-container { display: grid; }
+      .stat-divider { display: block; }
+      .dashboard-wrapper { flex-direction: row; }
+    }
+
+    @media (max-width: 700px) {
+      .navbar { justify-content: center; }
+      .nav-links { order: 3; width: 100%; justify-content: center; gap: 14px; flex-wrap: wrap; }
+      .auth-buttons { gap: 8px; }
+      .hero-content h1 { font-size: 32px; }
+      .section-container, .stats-section { padding-left: 20px; padding-right: 20px; }
+      .grid-4, .grid-3 { grid-template-columns: 1fr; }
+      .stats-container { flex-direction: column; gap: 20px; }
+      .stat-divider { width: 80%; height: 1px; }
+      .dashboard-wrapper { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .main-content { padding: 20px; }
+      .topbar { flex-direction: column; gap: 12px; text-align: center; }
+      .item-row { flex-direction: column; align-items: stretch; gap: 10px; }
+      .hero-buttons { flex-direction: column; }
+    }
+
+    /* صفحة تفاصيل الدرس */
+    .lesson-details-wrap{max-width:1100px;margin:0 auto;padding:30px 20px;}
+    .lesson-details-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:28px;box-shadow:0 10px 30px rgba(15,23,42,.06);}
+    .lesson-details-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;flex-wrap:wrap;margin-bottom:25px;}
+    .lesson-details-head h1{font-size:30px;color:#0f172a;margin-bottom:8px;}
+    .lesson-details-desc{color:#64748b;line-height:1.9;}
+    .lesson-media-section{margin-top:28px;padding-top:24px;border-top:1px solid #e2e8f0;}
+    .lesson-media-section h3{margin-bottom:14px;color:#0f172a;}
+    .lesson-video-player{width:100%;max-height:560px;border-radius:14px;background:#0f172a;display:block;}
+    .lesson-pdf-frame{width:100%;height:650px;border:1px solid #e2e8f0;border-radius:12px;margin-top:15px;background:#f8fafc;}
+    .lesson-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;}
+    .lesson-back-btn{margin-bottom:18px;}
+    .lesson-empty{padding:18px;border-radius:12px;background:#f8fafc;color:#64748b;}
+  
+.quiz-question-box{margin:18px 0;padding:22px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;}
+.quiz-question-box h3{margin-bottom:12px;color:#2563eb;}
+.quiz-question-box p{line-height:1.9;margin-bottom:18px;font-size:18px;}
+.quiz-question-box input,.quiz-question-box textarea,.quiz-question-box select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:16px;outline:none;box-sizing:border-box;}
+.quiz-question-box input:focus,.quiz-question-box textarea:focus{border-color:#6684ed;box-shadow:0 0 0 4px rgba(49,87,213,.1);}
+#quizQuestionsBuilder .quiz-question-box{background:#fff;}
+
+    .group-card{background:#fff;border:1px solid #dbe4f0;border-radius:16px;padding:18px;box-shadow:0 5px 18px rgba(15,23,42,.04)}
+    .group-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .group-meta span{background:#eef2ff;color:#3157d5;border-radius:20px;padding:6px 10px;font-size:13px;font-weight:700}
+    .group-search{width:100%;padding:13px 15px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;margin:12px 0 18px}
+
+</style>
+
+<style id="professional-upgrade">
+:root{
+  --brand:#3157d5;--brand-dark:#2444b5;--ink:#172033;--muted:#64748b;
+  --surface:#fff;--page:#f4f7fc;--line:#e6ebf3;--shadow:0 14px 40px rgba(22,34,66,.08);
+}
+body{background:var(--page);color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,sans-serif}
+button,input,select,textarea{font:inherit}
+button,a{transition:all .2s ease}
+.navbar{padding:14px clamp(16px,4vw,64px);background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:0 5px 24px rgba(20,35,70,.04)}
+.logo a{letter-spacing:-.5px;font-size:21px}
+.nav-links a{padding:9px 12px;border-radius:9px}
+.nav-links a:hover,.nav-links a.active-link{background:#edf2ff}
+.btn-primary,.btn-signup,.btn-submit{background:linear-gradient(135deg,var(--brand),#5277ed);box-shadow:0 8px 18px rgba(49,87,213,.2)}
+.btn-primary:hover,.btn-signup:hover,.btn-submit:hover{background:var(--brand-dark);transform:translateY(-1px)}
+.btn-secondary{border-color:#cbd6f6}
+.hero{max-width:1400px;min-height:68vh;padding-top:75px;padding-bottom:75px}
+.hero-content h1{font-size:clamp(32px,4vw,54px);letter-spacing:-1.2px;color:#15213b}
+.hero-content p{max-width:570px;color:#66738a}
+.hero-image>div{position:relative;overflow:hidden;background:radial-gradient(circle at 30% 20%,#fff 0,#e7efff 42%,#cddcff 100%)!important}
+.hero-image>div:after{content:"";position:absolute;width:210px;height:210px;border:24px solid rgba(49,87,213,.12);border-radius:50%;right:-50px;bottom:-75px}
+.stats-container,.card-box,.auth-container,.dash-box,.topbar{border:1px solid var(--line);box-shadow:var(--shadow)}
+.stats-container{padding:30px 18px}
+.stat-item h3{font-size:clamp(28px,3vw,38px)}
+.section-container{padding-top:75px;padding-bottom:75px}
+.section-header h2{color:#182541;letter-spacing:-.5px}
+.section-header p{color:#748198}
+.card-box{border-radius:18px;padding:30px 24px}
+.card-box:hover{border-color:#cbd7ff;transform:translateY(-5px);box-shadow:0 18px 38px rgba(49,87,213,.12)}
+.feature-icon{border-radius:18px;background:linear-gradient(145deg,#edf3ff,#dce7ff)}
+.search-header{padding:55px 20px;background:linear-gradient(180deg,#fff,#f7f9ff)}
+.search-input{max-width:650px;border-color:#dbe2ee;box-shadow:0 5px 18px rgba(20,35,70,.04)}
+.search-input:focus,.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#6684ed;box-shadow:0 0 0 4px rgba(49,87,213,.1)}
+.filter-btn{padding:9px 17px}
+.gate-wrapper{min-height:78vh;background:radial-gradient(circle at top,#eaf0ff,transparent 55%)}
+.auth-container{border-radius:22px;padding:clamp(24px,5vw,42px)}
+.auth-container h2{color:#1c2a49}
+.form-group input,.form-group select,.form-group textarea{border-color:#dce3ef;background:#fbfcff}
+.btn-submit{border-radius:11px}
+.dashboard-wrapper{background:#f4f7fc;gap:0}
+.sidebar{background:linear-gradient(180deg,#182747,#111d36);padding:28px 18px}
+.sidebar h2{font-size:21px}
+.nav-menu button{border-radius:11px;padding:13px 14px}
+.nav-menu button:hover,.nav-menu button.active{background:linear-gradient(100deg,#3157d5,#4b70e5)}
+.main-content{min-width:0;padding:clamp(18px,3vw,38px)}
+.topbar{border-radius:16px}
+.dash-box{border-radius:16px}
+.item-row{background:#fff;border-color:#e7ecf4;gap:15px}
+.subject-badge{border-radius:8px}
+.teacher-avatar{background:linear-gradient(145deg,#3157d5,#7391f3);box-shadow:0 8px 18px rgba(49,87,213,.2)}
+.footer{background:#14213d}
+.footer-bottom{background:#0c162b}
+.hidden{display:none!important}
+@media(max-width:900px){
+ .dashboard-wrapper{flex-direction:column}
+ .sidebar{width:100%}
+ .nav-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .nav-menu li{margin:0}
+ .logout-btn{max-width:220px}
+ .main-content{width:100%}
+}
+@media(max-width:600px){
+ .navbar{gap:10px}
+ .nav-links{gap:4px}
+ .nav-links a{font-size:14px;padding:7px 9px}
+ .auth-buttons{justify-content:center}
+ .hero{padding-top:45px}
+ .hero-content h1{font-size:32px}
+ .stats-container{border-radius:16px}
+ .stat-divider{width:70%;height:1px}
+ .nav-menu{grid-template-columns:1fr 1fr}
+ .nav-menu button{font-size:13px;padding:11px 8px}
+ .topbar{padding:18px}
+ .footer-container{padding-left:22px;padding-right:22px}
+}
+
+.quiz-question-box{margin:18px 0;padding:22px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;}
+.quiz-question-box h3{margin-bottom:12px;color:#2563eb;}
+.quiz-question-box p{line-height:1.9;margin-bottom:18px;font-size:18px;}
+.quiz-question-box input,.quiz-question-box textarea,.quiz-question-box select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font-size:16px;outline:none;box-sizing:border-box;}
+.quiz-question-box input:focus,.quiz-question-box textarea:focus{border-color:#6684ed;box-shadow:0 0 0 4px rgba(49,87,213,.1);}
+#quizQuestionsBuilder .quiz-question-box{background:#fff;}
+</style>
+
+</head>
+<body>
+  <a href="#homeView" style="position:absolute;right:-9999px;top:auto;" onfocus="this.style.right='12px'" onblur="this.style.right='-9999px'">انتقل إلى المحتوى</a>
+
+  <nav class="navbar">
+    <div class="logo"><a href="#" onclick="showView('home');return false;"> منصة سلا التعليمية </a></div>
+    <div class="nav-links">
+      <a id="navHome" class="active-link" href="#" onclick="showView('home');return false;">الرئيسية</a>
+      <a href="#" onclick="showView('teachers');return false;">المعلمون</a>
+      <a href="#" onclick="showView('about');return false;">عن المنصة</a>
+    </div>
+    <div class="auth-buttons" id="authButtons">
+      <a class="btn-login" href="#" onclick="showView('auth');return false;">تسجيل الدخول</a>
+      <a class="btn-signup" href="#" onclick="showView('auth');return false;">إنشاء حساب</a>
+    </div>
+  </nav>
+
+  <main>
+
+
+
+    <!-- الصفحة الرئيسية -->
+    <section id="homeView">
+      <div class="hero">
+        <div class="hero-content">
+          <h1>منصة تعليمية تجمع <span style="color:#2563eb;">المعلم والطالب</span> في مكان واحد</h1>
+          <p>منصة بسيطة ومنظمة تساعد المعلمين على تقديم الدروس والاختبارات، وتساعد الطلاب على متابعة تعلمهم ودرجاتهم بسهولة.</p>
+          <div class="hero-buttons">
+            <button class="btn-primary" onclick="showView('auth')">ابدأ الآن</button>
+            <button class="btn-secondary" onclick="showView('teachers')">استكشف المعلمين</button>
+          </div>
+        </div>
+        <div class="hero-image">
+          <div style="width:100%;max-width:500px;min-height:300px;border-radius:20px;background:linear-gradient(135deg,#dbeafe,#eff6ff);display:flex;align-items:center;justify-content:center;font-size:110px;box-shadow:-10px 15px 30px rgba(0,0,0,.08);"> <img src="icon.png
+            " alt="أيقونة منصة سلا التعليمية" style="width:180px;height:180px;object-fit:contain;box-shadow:none;border-radius:0"> </div>
+        </div>
+      </div>
+
+      <div class="stats-section">
+        <div class="stats-container">
+          <div class="stat-item"><h3 id="studentCount">0</h3><p>طلاب</p></div>
+          <div class="stat-divider"></div>
+          <div class="stat-item"><h3 id="teacherCount">0</h3><p>معلمون</p></div>
+          <div class="stat-divider"></div>
+          <div class="stat-item"><h3 id="lessonCount">0</h3><p>دروس</p></div>
+        </div>
+      </div>
+
+      <section class="section-container">
+        <div class="section-header">
+          <h2>كيف تعمل المنصة؟</h2>
+          <p>ثلاث خطوات بسيطة للبدء في استخدام المنصة.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card-box"><div class="step-number">1</div><h3>أنشئ حسابك</h3><p>اختر هل أنت طالب أم معلم ثم أنشئ حسابًا.</p></div>
+          <div class="card-box"><div class="step-number">2</div><h3>ابدأ التعلم</h3><p>الطالب يستطيع متابعة الدروس والاختبارات المتاحة.</p></div>
+          <div class="card-box"><div class="step-number">3</div><h3>تابع التقدم</h3><p>يمكن للطالب مشاهدة درجاته ويمكن للمعلم متابعة طلابه.</p></div>
+        </div>
+      </section>
+
+      <section class="section-container" style="background:#fff;">
+        <div class="section-header">
+          <h2>مميزات المنصة</h2>
+          <p>أدوات أساسية لتسهيل العملية التعليمية.</p>
+        </div>
+        <div class="grid-4">
+          <div class="card-box"><div class="feature-icon">📚</div><h3>الدروس</h3><p>تنظيم الدروس والمواد التعليمية.</p></div>
+          <div class="card-box"><div class="feature-icon">📝</div><h3>الاختبارات</h3><p>إنشاء اختبارات ومتابعة النتائج.</p></div>
+          <div class="card-box"><div class="feature-icon">📊</div><h3>الدرجات</h3><p>عرض نتائج الطالب بطريقة واضحة.</p></div>
+          <div class="card-box"><div class="feature-icon">👨‍🏫</div><h3>المعلمون</h3><p>البحث عن المعلمين حسب المادة.</p></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- صفحة المعلمين -->
+    <section id="teachersView" class="hidden">
+      <div class="search-header">
+        <h1>ابحث عن معلم</h1>
+        <p style="color:#64748b;margin-top:10px;">اختر المادة أو ابحث باسم المعلم.</p>
+        <input id="teacherSearch" class="search-input" type="text" placeholder="ابحث باسم المعلم أو المادة..." oninput="renderTeachers()">
+        <div class="filter-buttons">
+          <button class="filter-btn active" onclick="setFilter('الكل',this)">الكل</button>
+          <button class="filter-btn" onclick="setFilter('رياضيات',this)">رياضيات</button>
+          <button class="filter-btn" onclick="setFilter('لغة عربية',this)">لغة عربية</button>
+          <button class="filter-btn" onclick="setFilter('لغة إنجليزية',this)">لغة إنجليزية</button>
+          <button class="filter-btn" onclick="setFilter('علوم',this)">علوم</button>
+          <button class="filter-btn" onclick="setFilter('برمجة',this)">برمجة</button>
+        </div>
+      </div>
+      <div class="section-container">
+        <div id="teachersGrid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- عن المنصة -->
+    <section id="aboutView" class="hidden">
+      <div class="section-container">
+        <div class="section-header">
+          <h2>عن المنصة</h2>
+          <p>منصة تعليمية تجمع بين إدارة الدروس والطلاب والمعلمين في واجهة واحدة.</p>
+        </div>
+        <div class="card-box" style="max-width:800px;margin:auto;text-align:right;">
+          <h3 style="margin-bottom:15px;">ما الهدف من المنصة؟</h3>
+          <p style="line-height:2;color:#475569;">
+            الهدف هو توفير مساحة تعليمية منظمة تربط الطلاب بالمعلمين، وتتيح متابعة الدروس والاختبارات والنتائج من مختلف الأجهزة.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- التسجيل والدخول -->
+    <section id="authView" class="hidden">
+      <div class="gate-wrapper">
+        <div class="auth-container">
+          <h2 id="authTitle" style="text-align:center;margin-bottom:20px;">تسجيل الدخول</h2>
+          <div class="auth-tabs">
+            <button id="loginTab" class="tab-btn active" onclick="switchAuth('login')">تسجيل الدخول</button>
+            <button id="registerTab" class="tab-btn" onclick="switchAuth('register')">إنشاء حساب</button>
+          </div>
+
+          <form id="loginForm" onsubmit="login(event)">
+            <div class="form-group">
+              <label>البريد الإلكتروني</label>
+              <input id="loginEmail" type="email" required placeholder="example@email.com">
+            </div>
+            <div class="form-group">
+              <label>كلمة المرور</label>
+              <input id="loginPassword" type="password" required>
+            </div>
+            <button class="btn-submit" type="submit">دخول</button>
+          </form>
+
+          <form id="registerForm" class="hidden" onsubmit="register(event)">
+            <div class="form-group">
+              <label>الاسم</label>
+              <input id="regName" type="text" required placeholder="اكتب اسمك">
+            </div>
+            <div class="form-group">
+              <label>البريد الإلكتروني</label>
+              <input id="regEmail" type="email" required>
+            </div>
+            <div class="form-group">
+              <label>كلمة المرور</label>
+              <input id="regPassword" type="password" minlength="4" required>
+            </div>
+            <div class="form-group">
+              <label>نوع الحساب</label>
+              <select id="regRole" required>
+                <option value="">-- اختر نوع الحساب --</option>
+                <option value="student">طالب</option>
+                <option value="teacher">معلم</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>المادة</label>
+              <select id="regSubject">
+                <option value="">اختر المادة</option>
+                <option>رياضيات</option>
+                <option>لغة عربية</option>
+                <option>لغة إنجليزية</option>
+                <option>علوم</option>
+                <option>برمجة</option>
+              </select>
+            </div>
+            <button class="btn-submit" type="submit">إنشاء الحساب</button>
+          </form>
+
+          <p id="authMessage" style="text-align:center;margin-top:15px;font-weight:600;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- لوحة الطالب -->
+    <section id="studentDashboard" class="hidden">
+      <div class="dashboard-wrapper">
+        <aside class="sidebar">
+          <div>
+            <h2 style="margin-bottom:25px;">لوحة الطالب</h2>
+            <ul class="nav-menu">
+              <li><button class="active" onclick="studentPanel('overview',this)">🏠 الرئيسية</button></li>
+              <li><button onclick="studentPanel('lessons',this)">📚 دروسي</button></li>
+              <li><button onclick="studentPanel('quizzes',this)">📝 الاختبارات</button></li>
+              <li><button onclick="studentPanel('grades',this)">📊 درجاتي</button></li>
+              <li><button onclick="studentPanel('profile',this)">👤 حسابي</button></li>
+            </ul>
+          </div>
+          <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+        </aside>
+        <div class="main-content">
+          <div class="topbar"><div><h2 id="studentWelcome">مرحبًا</h2><p style="color:#64748b;">هذه لوحة التحكم الخاصة بك.</p></div><div>🎓 طالب</div></div>
+          <div id="studentOverview" class="dash-box">
+            <h3>ملخص التعلم</h3>
+            <div class="grid-3" style="margin-top:20px;">
+              <div class="card-box"><h3 id="myLessonsCount">0</h3><p>دروس</p></div>
+              <div class="card-box"><h3 id="myQuizCount">0</h3><p>اختبارات</p></div>
+              <div class="card-box"><h3 id="myGrade">0%</h3><p>متوسط الدرجات</p></div>
+            </div>
+          </div>
+          <div id="studentLessons" class="dash-box hidden">
+            <h3>المجموعات التعليمية</h3>
+            <p style="color:#64748b;margin-top:8px">اختر المجموعة المناسبة لصفك ومادتك، أو ابحث باسم الصف أو المعلم أو المادة.</p>
+            <input id="studentGroupSearch" class="group-search" type="search" placeholder="ابحث عن مجموعة أو صف أو معلم أو مادة..." oninput="renderStudentGroups()">
+            <div id="studentGroupsList" class="grid-3" style="margin-top:15px"></div>
+            <div id="studentGroupLessons" class="hidden" style="margin-top:24px">
+              <button class="btn-secondary" type="button" onclick="backToStudentGroups()">← العودة إلى المجموعات</button>
+              <h3 id="studentSelectedGroupTitle" style="margin-top:18px"></h3>
+              <div id="studentLessonsList" style="margin-top:18px;"></div>
+            </div>
+          </div>
+          <div id="studentQuizzes" class="dash-box hidden"><h3>الاختبارات</h3><div id="studentQuizzesList" style="margin-top:20px;"></div></div>
+          <div id="studentGrades" class="dash-box hidden"><h3>درجاتي</h3><div id="studentGradesList" style="margin-top:20px;"></div></div>
+          <div id="studentProfile" class="dash-box hidden"><h3>بيانات الحساب</h3><div id="studentProfileData" style="margin-top:20px;line-height:2;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- صفحة مستقلة لتفاصيل الدرس -->
+    <section id="lessonDetailsView" class="hidden">
+      <div class="lesson-details-wrap">
+        <button class="btn-secondary lesson-back-btn" onclick="backToStudentLessons()">← العودة إلى الدروس</button>
+        <div class="lesson-details-card">
+          <div class="lesson-details-head">
+            <div>
+              <h1 id="lessonDetailsTitle">عنوان الدرس</h1>
+              <p id="lessonDetailsDesc" class="lesson-details-desc">وصف الدرس</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span id="lessonDetailsTeacher" class="subject-badge">المعلم</span>
+              <span id="lessonDetailsSubject" class="subject-badge">المادة</span>
+            </div>
+          </div>
+          <div id="lessonDetailsContent">
+            <div class="lesson-empty">جارٍ تحميل محتوى الدرس...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- صفحة مستقلة لحل الاختبار -->
+    <section id="quizDetailsView" class="hidden">
+      <div class="lesson-details-wrap">
+        <button class="btn-secondary lesson-back-btn" onclick="backToStudentQuizzes()">← العودة إلى الاختبارات</button>
+        <div class="lesson-details-card">
+          <div class="lesson-details-head">
+            <div>
+              <h1 id="quizDetailsTitle">الاختبار</h1>
+              <p id="quizDetailsInfo" class="lesson-details-desc"></p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span id="quizDetailsTeacher" class="subject-badge">المعلم</span>
+              <span id="quizDetailsCount" class="subject-badge">0 سؤال</span>
+            </div>
+          </div>
+          <div id="quizDetailsContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- لوحة المعلم -->
+    <section id="teacherDashboard" class="hidden">
+      <div class="dashboard-wrapper">
+        <aside class="sidebar">
+          <div>
+            <h2 style="margin-bottom:25px;">لوحة المعلم</h2>
+            <ul class="nav-menu">
+              <li><button class="active" onclick="teacherPanel('overview',this)">🏠 الرئيسية</button></li>
+              <li><button onclick="teacherPanel('lessons',this)">📚 دروسي</button></li>
+              <li><button onclick="teacherPanel('students',this)">👨‍🎓 الطلاب</button></li>
+              <li><button onclick="teacherPanel('quizzes',this)">📝 الاختبارات</button></li>
+              <li><button onclick="teacherPanel('profile',this)">👤 حسابي</button></li>
+            </ul>
+          </div>
+          <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+        </aside>
+        <div class="main-content">
+          <div class="topbar"><div><h2 id="teacherWelcome">مرحبًا</h2><p style="color:#64748b;">إدارة الدروس والطلاب.</p></div><div>👨‍🏫 معلم</div></div>
+
+          <div id="teacherOverview" class="dash-box">
+            <h3>ملخص المعلم</h3>
+            <div class="grid-3" style="margin-top:20px;">
+              <div class="card-box"><h3 id="teacherLessonsCount">0</h3><p>دروسك</p></div>
+              <div class="card-box"><h3 id="teacherStudentsCount">0</h3><p>طلاب</p></div>
+              <div class="card-box"><h3 id="teacherQuizzesCount">0</h3><p>اختبارات</p></div>
+            </div>
+          </div>
+
+          <div id="teacherLessons" class="dash-box hidden">
+            <h3>مجموعاتي التعليمية</h3>
+            <p style="color:#64748b;margin:8px 0 18px">أنشئ مجموعة أولًا وحدد الصف والمادة. بعد ذلك أضف الدروس داخل المجموعة.</p>
+            <form onsubmit="createTeacherGroup(event)" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:18px;margin-bottom:22px">
+              <h4 style="margin-bottom:14px">إنشاء مجموعة جديدة</h4>
+              <div class="form-group"><label>اسم المجموعة</label><input id="newGroupName" required placeholder="مثال: مجموعة رياضيات أولى إعدادي"></div>
+              <div class="form-group"><label>الصف الدراسي</label><select id="newGroupClass" required>
+                <option value="">اختر الصف الدراسي</option>
+                <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
+                <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
+                <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
+                <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+              </select></div>
+              <div class="form-group"><label>المادة</label><select id="newGroupSubject" required>
+                <option value="">اختر المادة</option>
+                <option>رياضيات</option><option>لغة عربية</option><option>لغة إنجليزية</option><option>علوم</option><option>دراسات اجتماعية</option><option>برمجة</option><option>أخرى</option>
+              </select></div>
+              <p style="color:#64748b;font-size:13px;margin:8px 0 14px">اسم المعلم سيُضاف تلقائيًا من بيانات حسابك: <strong id="newGroupTeacherName">—</strong></p>
+              <button class="btn-submit" type="submit">إنشاء المجموعة</button>
+            </form>
+            <div id="teacherGroupsList" class="grid-3"></div>
+            <div id="teacherSelectedGroup" class="hidden" style="margin-top:25px">
+              <button class="btn-secondary" type="button" onclick="closeTeacherGroup()">← العودة إلى مجموعاتي</button>
+              <h3 id="teacherSelectedGroupTitle" style="margin:18px 0"></h3>
+              <h4>إضافة درس داخل هذه المجموعة</h4>
+              <form onsubmit="addLesson(event)" style="margin-top:16px">
+                <div class="form-group"><label>عنوان الدرس</label><input id="lessonTitle" required></div>
+                <div class="form-group"><label>وصف الدرس</label><textarea id="lessonDesc" rows="3" required></textarea></div>
+                <div class="form-group"><label>فيديو الشرح (اختياري)</label><input id="lessonVideo" type="file" accept="video/*"><small style="display:block;color:#64748b;margin-top:6px;">اختر فيديو من جهازك، ويفضل أن يكون حجمه مناسبًا لمساحة المتصفح.</small></div>
+                <div class="form-group"><label>ملف الدرس PDF (اختياري)</label><input id="lessonPdf" type="file" accept="application/pdf,.pdf"></div>
+                <button class="btn-submit" type="submit">إضافة الدرس إلى المجموعة</button>
+              </form>
+              <hr style="margin:25px 0;border:0;border-top:1px solid #e2e8f0;">
+              <h4>دروس المجموعة</h4>
+              <div id="teacherLessonsList" style="margin-top:16px"></div>
+            </div>
+          </div>
+
+          <div id="teacherStudents" class="dash-box hidden">
+            <h3>الطلاب</h3>
+            <div id="teacherStudentsList" style="margin-top:20px;"></div>
+          </div>
+
+          <div id="teacherQuizzes" class="dash-box hidden">
+            <h3>الاختبارات</h3>
+            <form onsubmit="addQuiz(event)" style="margin-top:20px;">
+              <div class="form-group"><label>اسم الاختبار</label><input id="quizTitle" required></div>
+              <div class="form-group"><label>عدد الأسئلة</label><select id="quizQuestionCount" onchange="generateQuizQuestions()" required><option value="5">5 أسئلة</option><option value="10">10 أسئلة</option><option value="20">20 سؤالًا</option></select></div>
+              <div id="quizQuestionsBuilder"></div>
+              <button class="btn-submit" type="submit">إضافة الاختبار</button>
+            </form>
+            <div id="teacherQuizzesList" style="margin-top:20px;"></div>
+          </div>
+
+          <div id="teacherProfile" class="dash-box hidden">
+            <h3>بيانات الحساب</h3>
+            <div id="teacherProfileData" style="margin-top:20px;line-height:2;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-container" style="padding-top:45px;">
+      <div><h2>منصة سلا التعليمية</h2><p style="color:#cbd5e1;line-height:1.8;margin-top:12px;">منصة تعليمية لإدارة التعلم بين الطلاب والمعلمين.</p></div>
+      <div><h3>روابط</h3><p style="margin-top:12px;"><a href="#" onclick="showView('home');return false;" style="color:#cbd5e1;">الرئيسية</a></p><p style="margin-top:8px;"><a href="#" onclick="showView('teachers');return false;" style="color:#cbd5e1;">المعلمون</a></p></div>
+      <div><h3>معلومات</h3><p style="color:#cbd5e1;margin-top:12px;">تعمل المنصة عبر حسابات وبيانات سحابية مشتركة.</p></div>
+    </div>
+    <div class="footer-bottom">© 2026 منصة سلا التعليمية — جميع الحقوق محفوظة</div>
+  </footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+// منصة سلا التعليمية - Firebase edition
+// يلزم وضع إعدادات مشروع Firebase في firebase-config.js قبل النشر.
+const KEY_SESSION = "sala_firebase_session";
+const firebaseConfig = window.SALA_FIREBASE_CONFIG;
+
+let db, auth, storage;
+let users = [], lessons = [], quizzes = [], results = [], groups = [];
+let currentFilter = "الكل";
+let currentProfile = null;
+let unsubscribeProfiles = null, unsubscribeLessons = null, unsubscribeQuizzes = null, unsubscribeResults = null;
+let lessonObjectUrls = [];
+let selectedTeacherGroupId = null;
+let selectedStudentGroupId = null;
+let unsubscribeGroups = null;
+let firebaseReady = false;
+
+function setAuthMessage(msg, error = false) {
+  const el = document.getElementById("authMessage");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = error ? "#dc2626" : "#16a34a";
+}
+function showServiceError(error, fallback) {
+  console.error(error);
+  const code = error?.code || "";
+  const messages = {
+    "auth/email-already-in-use": "هذا البريد مسجل بالفعل.",
+    "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
+    "auth/weak-password": "كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.",
+    "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "auth/user-not-found": "لا يوجد حساب بهذا البريد الإلكتروني.",
+    "auth/wrong-password": "كلمة المرور غير صحيحة.",
+    "permission-denied": "ليست لديك صلاحية لتنفيذ هذه العملية. راجع قواعد Firebase.",
+    "storage/unauthorized": "لا توجد صلاحية لرفع الملف. راجع قواعد Firebase Storage.",
+    "storage/canceled": "تم إلغاء رفع الملف.",
+    "storage/quota-exceeded": "تم تجاوز مساحة التخزين المتاحة."
+  };
+  if (messages[code]) return messages[code];
+  const detail = error?.message ? String(error.message) : "";
+  return (fallback || "حدث خطأ غير متوقع.") +
+    (code ? " رمز الخطأ: " + code + "." : "") +
+    (detail ? " التفاصيل: " + detail : "");
+}
+function requireFirebase() {
+  if (!firebaseReady) throw new Error("Firebase is not configured. Add your Firebase web configuration in firebase-config.js.");
+}
+function currentUser() { return auth?.currentUser || null; }
+function allViews() { return ["homeView", "teachersView", "aboutView", "authView", "studentDashboard", "lessonDetailsView", "quizDetailsView", "teacherDashboard"]; }
+function showView(view) {
+  allViews().forEach(id => document.getElementById(id)?.classList.add("hidden"));
+  const target = document.getElementById(view + "View") || document.getElementById(view);
+  if (target) target.classList.remove("hidden");
+  document.querySelectorAll(".nav-links a").forEach(a => a.classList.remove("active-link"));
+  if (view === "home") document.getElementById("navHome")?.classList.add("active-link");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  updateStats();
+  if (view === "teachers") renderTeachers();
+  if (view === "auth") switchAuth("login");
+}
+function switchAuth(mode) {
+  const loginMode = mode === "login";
+  document.getElementById("loginForm")?.classList.toggle("hidden", !loginMode);
+  document.getElementById("registerForm")?.classList.toggle("hidden", loginMode);
+  document.getElementById("loginTab")?.classList.toggle("active", loginMode);
+  document.getElementById("registerTab")?.classList.toggle("active", !loginMode);
+  const title = document.getElementById("authTitle");
+  if (title) title.textContent = loginMode ? "تسجيل الدخول" : "إنشاء حساب";
+  setAuthMessage("");
+}
+
+async function register(e) {
+  e.preventDefault();
+  try {
+    requireFirebase();
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim().toLowerCase();
+    const password = document.getElementById("regPassword").value;
+    const role = document.getElementById("regRole").value;
+    const subject = document.getElementById("regSubject").value;
+    if (!name || !email || password.length < 6 || !["student", "teacher"].includes(role)) {
+      setAuthMessage("أكمل البيانات بشكل صحيح، وكلمة المرور يجب ألا تقل عن 6 أحرف.", true); return;
+    }
+    if (role === "teacher" && !subject) { setAuthMessage("اختر مادة المعلم.", true); return; }
+    const credential = await auth.createUserWithEmailAndPassword(email, password);
+    try {
+      await db.collection("profiles").doc(credential.user.uid).set({
+        uid: credential.user.uid,
+        name,
+        role,
+        subject: subject || "عام",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (profileError) {
+      // إذا فشل إنشاء ملف المستخدم في Firestore، لا نترك حساب Auth يتيمًا.
+      try { await credential.user.delete(); } catch (deleteError) { console.error("تعذر التراجع عن إنشاء حساب Auth:", deleteError); }
+      throw profileError;
+    }
+    setAuthMessage("تم إنشاء الحساب بنجاح.");
+    setTimeout(() => openDashboard(), 350);
+  } catch (error) {
+    setAuthMessage(showServiceError(error, "تعذر إنشاء الحساب."), true);
+  }
+}
+
+async function login(e) {
+  e.preventDefault();
+  try {
+    requireFirebase();
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
+    await auth.signInWithEmailAndPassword(email, password);
+    setAuthMessage("تم تسجيل الدخول.");
+    setTimeout(() => openDashboard(), 250);
+  } catch (error) { setAuthMessage(showServiceError(error, "تعذر تسجيل الدخول."), true); }
+}
+
+function currentProfileData() { return currentProfile; }
+function openDashboard() {
+  const user = currentUser();
+  if (!user || !currentProfile) { showView("auth"); return; }
+  document.getElementById("authButtons").innerHTML = '<a class="btn-login" href="#" onclick="openDashboard();return false;">لوحتي</a><a class="btn-signup" href="#" onclick="logout();return false;">خروج</a>';
+  if (currentProfile.role === "teacher") { showView("teacherDashboard"); refreshTeacher(); }
+  else { showView("studentDashboard"); refreshStudent(); }
+}
+async function logout() {
+  try { await auth.signOut(); } catch (error) { console.error(error); }
+  currentProfile = null;
+  document.getElementById("authButtons").innerHTML = '<a class="btn-login" href="#" onclick="showView(\'auth\');return false;">تسجيل الدخول</a><a class="btn-signup" href="#" onclick="showView(\'auth\');return false;">إنشاء حساب</a>';
+  showView("home");
+}
+
+function updateStats() {
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
+  set("studentCount", users.filter(u => u.role === "student").length);
+  set("teacherCount", users.filter(u => u.role === "teacher").length);
+  set("lessonCount", lessons.length);
+}
+function setFilter(filter, button) {
+  currentFilter = filter;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  button?.classList.add("active"); renderTeachers();
+}
+function renderTeachers() {
+  const grid = document.getElementById("teachersGrid"); if (!grid) return;
+  const search = (document.getElementById("teacherSearch")?.value || "").trim().toLowerCase();
+  const teachers = users.filter(u => u.role === "teacher" && (currentFilter === "الكل" || u.subject === currentFilter) && (!search || u.name.toLowerCase().includes(search) || (u.subject || "").toLowerCase().includes(search)));
+  grid.innerHTML = teachers.length ? teachers.map(t => `<div class="card-box"><div class="teacher-avatar">${escapeHtml((t.name || "م").charAt(0))}</div><h3>${escapeHtml(t.name)}</h3><span class="subject-badge">${escapeHtml(t.subject || "عام")}</span><p style="color:#64748b;line-height:1.7;margin:10px 0;">معلم على منصة سلا التعليمية.</p><button class="btn-primary" style="padding:10px 20px;" onclick="teacherDetails('${t.uid}')">عرض الدروس</button></div>`).join("") : '<div class="card-box" style="grid-column:1/-1"><h3>لا توجد نتائج</h3><p style="margin-top:10px;color:#64748b">جرّب البحث بكلمة أخرى.</p></div>';
+}
+function teacherDetails(uid) {
+  const t = users.find(u => u.uid === uid); if (!t) return;
+  const count = lessons.filter(l => l.teacherId === uid).length;
+  alert(`${t.name}\nالمادة: ${t.subject || "عام"}\nعدد الدروس: ${count}`);
+}
+function studentPanel(panel, btn) {
+  ["studentOverview", "studentLessons", "studentQuizzes", "studentGrades", "studentProfile"].forEach(id => document.getElementById(id)?.classList.add("hidden"));
+  document.getElementById("student" + capitalize(panel))?.classList.remove("hidden");
+  document.querySelectorAll("#studentDashboard .nav-menu button").forEach(b => b.classList.remove("active")); btn?.classList.add("active");
+}
+function teacherPanel(panel, btn) {
+  ["teacherOverview", "teacherLessons", "teacherStudents", "teacherQuizzes", "teacherProfile"].forEach(id => document.getElementById(id)?.classList.add("hidden"));
+  document.getElementById("teacher" + capitalize(panel))?.classList.remove("hidden");
+  document.querySelectorAll("#teacherDashboard .nav-menu button").forEach(b => b.classList.remove("active")); btn?.classList.add("active");
+}
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function refreshStudent() {
+  const u = currentProfileData(); if (!u) return;
+  document.getElementById("studentWelcome").textContent = "مرحبًا، " + u.name;
+  const relevantLessons = lessons.filter(l => l.subject === u.subject || u.subject === "عام");
+  const relevantQuizzes = quizzes.filter(q => q.subject === u.subject || u.subject === "عام");
+  const myResults = results.filter(r => r.studentId === u.uid);
+  const avg = myResults.length ? Math.round(myResults.reduce((a, b) => a + Number(b.score || 0), 0) / myResults.length) : 0;
+  document.getElementById("myLessonsCount").textContent = relevantLessons.length;
+  document.getElementById("myQuizCount").textContent = relevantQuizzes.length;
+  document.getElementById("myGrade").textContent = avg + "%";
+  renderStudentGroups();
+  if (selectedStudentGroupId) renderStudentGroupLessons(selectedStudentGroupId);
+  document.getElementById("studentQuizzesList").innerHTML = relevantQuizzes.length ? relevantQuizzes.map(q => `<div class="item-row"><div><strong>${escapeHtml(q.title)}</strong><p style="margin-top:5px;color:#64748b">${(q.questions || []).length} سؤال — اضغط لبدء الاختبار</p><p style="margin-top:7px;color:#3157d5;font-weight:700">👨‍🏫 المعلم: ${escapeHtml(users.find(t => t.uid === q.teacherId)?.name || "معلم")}</p></div><button class="btn-primary" style="padding:8px 15px" onclick="openQuizDetails('${q.id}')">حل الاختبار ←</button></div>`).join("") : "<p>لا توجد اختبارات متاحة.</p>";
+  document.getElementById("studentGradesList").innerHTML = myResults.length ? myResults.map(r => `<div class="item-row"><div><strong>${escapeHtml(r.quizTitle)}</strong><p style="margin-top:6px;color:#64748b">الإجابات الصحيحة: ${r.correct} من ${r.total}</p></div><strong>${r.score}%</strong></div>`).join("") : "<p>لم تقم بحل أي اختبار بعد.</p>";
+  document.getElementById("studentProfileData").innerHTML = `<strong>الاسم:</strong> ${escapeHtml(u.name)}<br><strong>البريد:</strong> ${escapeHtml(currentUser()?.email || "")}<br><strong>النوع:</strong> طالب<br><strong>المادة:</strong> ${escapeHtml(u.subject || "عام")}`;
+}
+function clearLessonObjectUrls() { lessonObjectUrls.forEach(url => { try { URL.revokeObjectURL(url); } catch (_) {} }); lessonObjectUrls = []; }
+async function openLessonDetails(id) {
+  const u = currentProfileData(); const lesson = lessons.find(l => l.id === id);
+  if (!u || u.role !== "student" || !lesson) return;
+  clearLessonObjectUrls(); showView("lessonDetails");
+  document.getElementById("lessonDetailsTitle").textContent = lesson.title;
+  document.getElementById("lessonDetailsTeacher").textContent = "👨‍🏫 المعلم: " + (users.find(t => t.uid === lesson.teacherId)?.name || "معلم");
+  document.getElementById("lessonDetailsSubject").textContent = lesson.subject || "عام";
+  document.getElementById("lessonDetailsDesc").textContent = lesson.desc || "لا يوجد وصف لهذا الدرس.";
+  const content = document.getElementById("lessonDetailsContent"); let html = "";
+  if (lesson.videoUrl) html += `<div class="lesson-media-section"><h3>🎬 فيديو الشرح</h3><video class="lesson-video-player" controls preload="metadata"><source src="${escapeHtml(lesson.videoUrl)}" type="video/mp4">متصفحك لا يدعم تشغيل الفيديو.</video></div>`;
+  else html += '<div class="lesson-media-section"><h3>🎬 فيديو الشرح</h3><div class="lesson-empty">لا يوجد فيديو مرفق لهذا الدرس.</div></div>';
+  if (lesson.pdfUrl) html += `<div class="lesson-media-section"><h3>📄 ملف PDF الخاص بالدرس</h3><div class="lesson-actions"><a class="btn-primary" style="text-decoration:none;display:inline-block" href="${escapeHtml(lesson.pdfUrl)}" target="_blank" rel="noopener">فتح PDF</a><a class="btn-secondary" style="text-decoration:none;display:inline-block" href="${escapeHtml(lesson.pdfUrl)}" download="${escapeHtml(lesson.pdfName || "lesson.pdf")}">تحميل PDF</a></div><iframe class="lesson-pdf-frame" title="معاينة ملف الدرس PDF" src="${escapeHtml(lesson.pdfUrl)}"></iframe></div>`;
+  else html += '<div class="lesson-media-section"><h3>📄 ملف PDF الخاص بالدرس</h3><div class="lesson-empty">لا يوجد ملف PDF مرفق لهذا الدرس.</div></div>';
+  content.innerHTML = html;
+}
+function backToStudentLessons() { clearLessonObjectUrls(); showView("studentDashboard"); refreshStudent(); studentPanel("lessons"); document.querySelectorAll("#studentDashboard .nav-menu button")[1]?.classList.add("active"); }
+function getQuizQuestions(q) { return Array.isArray(q.questions) ? q.questions : []; }
+function generateQuizQuestions(existingQuestions = []) {
+  const count = parseInt(document.getElementById("quizQuestionCount")?.value || "5", 10);
+  const box = document.getElementById("quizQuestionsBuilder"); if (!box) return;
+  box.innerHTML = Array.from({ length: count }, (_, i) => { const item = existingQuestions[i] || {}; return `<div class="quiz-question-box"><h3>السؤال ${i + 1}</h3><div class="form-group"><label>نص السؤال</label><textarea id="newQuizQuestion${i}" rows="3" required>${escapeHtml(item.question || "")}</textarea></div><div class="form-group"><label>الإجابة الصحيحة</label><input id="newQuizAnswer${i}" required value="${escapeHtml(item.answer || "")}"></div></div>`; }).join("");
+}
+function openQuizDetails(id) {
+  const q = quizzes.find(x => x.id === id); const u = currentProfileData();
+  if (!q || !u || u.role !== "student") return;
+  const questions = getQuizQuestions(q); showView("quizDetails");
+  document.getElementById("quizDetailsTitle").textContent = q.title;
+  document.getElementById("quizDetailsTeacher").textContent = "👨‍🏫 المعلم: " + (users.find(t => t.uid === q.teacherId)?.name || "معلم");
+  document.getElementById("quizDetailsInfo").textContent = "أجب عن جميع الأسئلة ثم اضغط إرسال الإجابات.";
+  document.getElementById("quizDetailsCount").textContent = questions.length + " سؤال";
+  const content = document.getElementById("quizDetailsContent");
+  if (!questions.length) { content.innerHTML = '<div class="lesson-empty">هذا الاختبار لا يحتوي على أسئلة.</div>'; return; }
+  content.innerHTML = `<form onsubmit="submitQuiz(event,'${q.id}')">${questions.map((item, i) => `<div class="quiz-question-box"><h3>السؤال ${i + 1}</h3><p>${escapeHtml(item.question)}</p><input id="quizAnswerInput${i}" type="text" required placeholder="اكتب إجابتك هنا" autocomplete="off"></div>`).join("")}<button class="btn-primary" type="submit">إرسال الإجابات</button></form>`;
+}
+async function submitQuiz(e, id) {
+  e.preventDefault();
+  const q = quizzes.find(x => x.id === id); const u = currentProfileData();
+  if (!q || !u || u.role !== "student") return;
+  const questions = getQuizQuestions(q);
+  try {
+    const submittedAnswers = questions.map((_, i) => (document.getElementById("quizAnswerInput" + i)?.value || "").trim());
+    const submit = firebase.functions().httpsCallable("submitQuiz");
+    const response = await submit({ quizId: id, answers: submittedAnswers });
+    const { score, correct, total } = response.data;
+    document.getElementById("quizDetailsContent").innerHTML = `<div class="lesson-empty" style="text-align:center;padding:30px"><div style="font-size:48px;margin-bottom:10px">${score >= 50 ? "🎉" : "📚"}</div><h2>تم إرسال الاختبار.</h2><strong style="font-size:28px;display:block;margin-top:12px;color:#2563eb">الدرجة: ${score}%</strong><p style="margin-top:10px;color:#64748b">الإجابات الصحيحة: ${correct} من ${total}</p><button class="btn-primary" style="margin-top:18px" onclick="backToStudentQuizzes()">العودة إلى الاختبارات</button></div>`;
+  } catch (error) { alert(showServiceError(error, "تعذر حفظ النتيجة.")); }
+}
+function backToStudentQuizzes() { showView("studentDashboard"); refreshStudent(); studentPanel("quizzes"); document.querySelectorAll("#studentDashboard .nav-menu button")[2]?.classList.add("active"); }
+
+function refreshTeacher() {
+  const u = currentProfileData(); if (!u) return;
+  document.getElementById("teacherWelcome").textContent = "مرحبًا، " + u.name;
+  const teacherNameLabel = document.getElementById("newGroupTeacherName"); if (teacherNameLabel) teacherNameLabel.textContent = u.name;
+  const myLessons = lessons.filter(l => l.teacherId === u.uid); const myQuizzes = quizzes.filter(q => q.teacherId === u.uid);
+  const students = users.filter(s => s.role === "student");
+  document.getElementById("teacherLessonsCount").textContent = myLessons.length;
+  document.getElementById("teacherQuizzesCount").textContent = myQuizzes.length;
+  document.getElementById("teacherStudentsCount").textContent = students.length;
+  renderTeacherGroups();
+  if (selectedTeacherGroupId) renderTeacherGroupLessons(selectedTeacherGroupId);
+  document.getElementById("teacherStudentsList").innerHTML = students.length ? students.map(s => { const count = results.filter(r => r.studentId === s.uid).length; return `<div class="item-row"><div><strong>${escapeHtml(s.name)}</strong><p style="color:#64748b">${escapeHtml(s.subject || "عام")}</p></div><strong>${count} نتيجة</strong></div>`; }).join("") : "<p>لا يوجد طلاب مسجلون بعد.</p>";
+  document.getElementById("teacherQuizzesList").innerHTML = myQuizzes.length ? myQuizzes.map(q => `<div class="item-row"><div><strong>${escapeHtml(q.title)}</strong><p style="color:#64748b">${(q.questions || []).length} سؤال</p></div><span class="subject-badge">اختبار</span></div>`).join("") : "<p>لم تضف اختبارات بعد.</p>";
+  document.getElementById("teacherProfileData").innerHTML = `<strong>الاسم:</strong> ${escapeHtml(u.name)}<br><strong>البريد:</strong> ${escapeHtml(currentUser()?.email || "")}<br><strong>النوع:</strong> معلم<br><strong>المادة:</strong> ${escapeHtml(u.subject || "عام")}`;
+}
+
+
+async function createTeacherGroup(e) {
+  e.preventDefault();
+  const u = currentProfileData();
+  if (!u || u.role !== "teacher") return;
+  const name = document.getElementById("newGroupName").value.trim();
+  const className = document.getElementById("newGroupClass").value;
+  const subject = document.getElementById("newGroupSubject").value;
+  if (!name || !className || !subject) { alert("أكمل بيانات المجموعة."); return; }
+  try {
+    const ref = await db.collection("groups").add({
+      name, className, subject, teacherId: u.uid, teacherName: u.name,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById("newGroupName").value = "";
+    document.getElementById("newGroupClass").value = "";
+    document.getElementById("newGroupSubject").value = "";
+    alert("تم إنشاء المجموعة. يمكنك الآن فتحها وإضافة الدروس.");
+    const createdGroup = { id: ref.id, name, className, subject, teacherId: u.uid, teacherName: u.name };
+    groups = [...groups.filter(g => g.id !== ref.id), createdGroup];
+    selectedTeacherGroupId = ref.id;
+    renderTeacherGroups();
+    openTeacherGroup(ref.id);
+  } catch (error) { alert(showServiceError(error, "تعذر إنشاء المجموعة. تأكد من تحديث قواعد Firestore.")); }
+}
+function renderTeacherGroups() {
+  const el = document.getElementById("teacherGroupsList");
+  if (!el) return;
+  const mine = groups.filter(g => g.teacherId === currentUser()?.uid);
+  el.innerHTML = mine.length ? mine.map(g => `<div class="group-card"><h4>${escapeHtml(g.name)}</h4><div class="group-meta"><span>${escapeHtml(g.className)}</span><span>${escapeHtml(g.subject)}</span></div><p style="color:#64748b;font-size:14px">👨‍🏫 ${escapeHtml(g.teacherName || currentProfile?.name || "المعلم")}</p><p style="color:#64748b;font-size:13px;margin:8px 0">${lessons.filter(l => l.groupId === g.id).length} درس</p><button class="btn-primary" style="padding:9px 14px" onclick="openTeacherGroup('${g.id}')">فتح المجموعة وإضافة الدروس</button></div>`).join("") : '<p class="card-box">لم تنشئ مجموعات بعد. أنشئ مجموعتك الأولى من النموذج أعلاه.</p>';
+}
+function openTeacherGroup(id) {
+  const g = groups.find(x => x.id === id && x.teacherId === currentUser()?.uid);
+  if (!g) return;
+  selectedTeacherGroupId = id;
+  document.getElementById("teacherGroupsList")?.classList.add("hidden");
+  document.querySelector("#teacherLessons > form")?.classList.add("hidden");
+  document.getElementById("teacherSelectedGroup")?.classList.remove("hidden");
+  document.getElementById("teacherSelectedGroupTitle").textContent = `${g.name} — ${g.className} — ${g.subject}`;
+  renderTeacherGroupLessons(id);
+}
+function closeTeacherGroup() {
+  selectedTeacherGroupId = null;
+  document.getElementById("teacherSelectedGroup")?.classList.add("hidden");
+  document.getElementById("teacherGroupsList")?.classList.remove("hidden");
+  document.querySelector("#teacherLessons > form")?.classList.remove("hidden");
+  renderTeacherGroups();
+}
+function renderTeacherGroupLessons(id) {
+  const el = document.getElementById("teacherLessonsList");
+  const g = groups.find(x => x.id === id && x.teacherId === currentUser()?.uid);
+  if (!el || !g) return;
+  const items = lessons.filter(l => l.groupId === id && l.teacherId === g.teacherId);
+  el.innerHTML = items.length ? items.map(l => `<div class="item-row"><div><strong>${escapeHtml(l.title)}</strong><p style="color:#64748b;margin-top:5px">${escapeHtml(l.desc || "")}</p><p style="color:#3157d5;font-weight:700;margin-top:7px">🎓 ${escapeHtml(g.className)} · ${escapeHtml(g.subject)}</p><p style="color:#64748b;margin-top:7px;font-size:13px">${l.videoName ? "🎬 فيديو: " + escapeHtml(l.videoName) : "لا يوجد فيديو"}　${l.pdfName ? "📄 PDF: " + escapeHtml(l.pdfName) : "لا يوجد PDF"}</p></div><button class="btn-secondary" style="padding:7px 12px" onclick="deleteLesson('${l.id}')">حذف</button></div>`).join("") : "<p>لا توجد دروس في هذه المجموعة بعد.</p>";
+}
+function renderStudentGroups() {
+  const el = document.getElementById("studentGroupsList");
+  if (!el) return;
+  const term = (document.getElementById("studentGroupSearch")?.value || "").trim().toLowerCase();
+  const visible = groups.filter(g => !term || [g.name,g.className,g.subject,g.teacherName].some(v => String(v || "").toLowerCase().includes(term)));
+  el.classList.toggle("hidden", !!selectedStudentGroupId);
+  el.innerHTML = visible.length ? visible.map(g => `<div class="group-card"><h4>${escapeHtml(g.name)}</h4><div class="group-meta"><span>${escapeHtml(g.className)}</span><span>${escapeHtml(g.subject)}</span></div><p style="color:#64748b;font-size:14px">👨‍🏫 ${escapeHtml(g.teacherName || "المعلم")}</p><p style="color:#64748b;font-size:13px;margin:8px 0">${lessons.filter(l => l.groupId === g.id).length} درس</p><button class="btn-primary" style="padding:9px 14px" onclick="openStudentGroup('${g.id}')">عرض الدروس</button></div>`).join("") : '<p class="card-box">لا توجد مجموعات مطابقة. جرّب البحث بكلمة أخرى.</p>';
+}
+function openStudentGroup(id) {
+  const g = groups.find(x => x.id === id);
+  if (!g) return;
+  selectedStudentGroupId = id;
+  document.getElementById("studentGroupsList")?.classList.add("hidden");
+  document.getElementById("studentGroupLessons")?.classList.remove("hidden");
+  document.getElementById("studentSelectedGroupTitle").textContent = `${g.name} — ${g.className} — ${g.subject} — المعلم: ${g.teacherName || "المعلم"}`;
+  renderStudentGroupLessons(id);
+}
+function renderStudentGroupLessons(id) {
+  const el = document.getElementById("studentLessonsList");
+  const g = groups.find(x => x.id === id);
+  if (!el || !g) return;
+  const items = lessons.filter(l => l.groupId === id);
+  el.innerHTML = items.length ? items.map(l => `<div class="dash-box"><h3>${escapeHtml(l.title)}</h3><p style="color:#64748b;margin-top:7px">${escapeHtml(l.desc || "")}</p><p style="color:#3157d5;font-weight:700;margin-top:10px">👨‍🏫 ${escapeHtml(g.teacherName || "المعلم")}</p><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px"><span style="color:#64748b;font-size:14px">${l.videoUrl ? "🎬 فيديو متاح" : "🎬 لا يوجد فيديو"}　${l.pdfUrl ? "📄 PDF متاح" : "📄 لا يوجد PDF"}</span><button class="btn-primary" style="padding:9px 16px" onclick="openLessonDetails('${l.id}')">فتح الدرس ←</button></div></div>`).join("") : "<p>لا توجد دروس مضافة لهذه المجموعة حتى الآن.</p>";
+}
+function backToStudentGroups() {
+  selectedStudentGroupId = null;
+  document.getElementById("studentGroupLessons")?.classList.add("hidden");
+  document.getElementById("studentGroupsList")?.classList.remove("hidden");
+  renderStudentGroups();
+}
+
+async function addLesson(e) {
+  e.preventDefault(); const u = currentProfileData();
+  if (!u || u.role !== "teacher") return;
+  const group = groups.find(g => g.id === selectedTeacherGroupId && g.teacherId === u.uid);
+  if (!group) { alert("أنشئ مجموعة وافتحها أولًا قبل إضافة الدرس."); return; }
+  const video = document.getElementById("lessonVideo").files[0] || null;
+  const pdf = document.getElementById("lessonPdf").files[0] || null;
+  if (video && !video.type.startsWith("video/")) { alert("اختر ملف فيديو صحيحًا."); return; }
+  if (pdf && pdf.type !== "application/pdf" && !pdf.name.toLowerCase().endsWith(".pdf")) { alert("اختر ملف PDF صحيحًا."); return; }
+  if (video && video.size > 100 * 1024 * 1024) { alert("حجم الفيديو أكبر من 100 ميجابايت. اختر ملفًا أصغر."); return; }
+  if (pdf && pdf.size > 20 * 1024 * 1024) { alert("حجم ملف PDF أكبر من 20 ميجابايت."); return; }
+  const id = "l" + Date.now(); const lesson = { id, groupId: group.id, groupName: group.name, teacherId: u.uid, teacherName: u.name, title: document.getElementById("lessonTitle").value.trim(), desc: document.getElementById("lessonDesc").value.trim(), subject: group.subject, className: group.className, videoName: video?.name || "", pdfName: pdf?.name || "", videoUrl: "", pdfUrl: "", createdAt: firebase.firestore.FieldValue.serverTimestamp() };
+  const button = e.submitter; if (button) { button.disabled = true; button.textContent = "جارٍ رفع الدرس..."; }
+  try {
+    if (video) { const ref = storage.ref(`lessons/${u.uid}/${id}/video_${safeFileName(video.name)}`); await ref.put(video); lesson.videoUrl = await ref.getDownloadURL(); lesson.videoPath = ref.fullPath; }
+    if (pdf) { const ref = storage.ref(`lessons/${u.uid}/${id}/pdf_${safeFileName(pdf.name)}`); await ref.put(pdf); lesson.pdfUrl = await ref.getDownloadURL(); lesson.pdfPath = ref.fullPath; }
+    await db.collection("lessons").doc(id).set(lesson);
+    e.target.reset(); alert("تم نشر الدرس داخل المجموعة بنجاح.");
+  } catch (error) { alert(showServiceError(error, "تعذر نشر الدرس.")); }
+  finally { if (button) { button.disabled = false; button.textContent = "إضافة الدرس إلى المجموعة"; } }
+}
+function safeFileName(name) { return String(name).replace(/[^\w.\-\u0600-\u06FF]/g, "_").slice(0, 100); }
+async function deleteLesson(id) {
+  const lesson = lessons.find(l => l.id === id); const u = currentProfileData();
+  if (!lesson || !u || lesson.teacherId !== u.uid || !confirm("هل تريد حذف هذا الدرس؟")) return;
+  try {
+    for (const path of [lesson.videoPath, lesson.pdfPath]) if (path) { try { await storage.ref(path).delete(); } catch (e) { if (e.code !== "storage/object-not-found") throw e; } }
+    await db.collection("lessons").doc(id).delete();
+  } catch (error) { alert(showServiceError(error, "تعذر حذف الدرس.")); }
+}
+async function addQuiz(e) {
+  e.preventDefault(); const u = currentProfileData(); if (!u || u.role !== "teacher") return;
+  const count = parseInt(document.getElementById("quizQuestionCount").value, 10); const questions = [];
+  for (let i = 0; i < count; i++) { const question = document.getElementById("newQuizQuestion" + i).value.trim(); const answer = document.getElementById("newQuizAnswer" + i).value.trim(); if (!question || !answer) { alert("اكتب السؤال والإجابة الصحيحة لكل الأسئلة."); return; } questions.push({ question, answer }); }
+  try {
+    const quizRef = await db.collection("quizzes").add({ teacherId: u.uid, teacherName: u.name, subject: u.subject || "عام", title: document.getElementById("quizTitle").value.trim(), questions: questions.map(item => ({ question: item.question })), questionCount: questions.length, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    try { await db.collection("quizKeys").doc(quizRef.id).set({ teacherId: u.uid, answers: questions.map(item => item.answer) }); } catch (keyError) { await quizRef.delete(); throw keyError; }
+    e.target.reset(); document.getElementById("quizQuestionCount").value = "5"; generateQuizQuestions(); alert("تم نشر الاختبار بنجاح، وسيظهر للطلاب.");
+  } catch (error) { alert(showServiceError(error, "تعذر نشر الاختبار.")); }
+}
+function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m])); }
+
+function stopListeners() { [unsubscribeProfiles, unsubscribeLessons, unsubscribeQuizzes, unsubscribeResults, unsubscribeGroups].forEach(fn => { if (typeof fn === "function") fn(); }); unsubscribeProfiles = unsubscribeLessons = unsubscribeQuizzes = unsubscribeResults = unsubscribeGroups = null; }
+function startPublicListeners() {
+  stopListeners();
+  unsubscribeProfiles = db.collection("profiles").onSnapshot(snap => { users = snap.docs.map(d => ({ uid: d.id, ...d.data() })); updateStats(); renderTeachers(); }, err => console.error("profiles listener", err));
+  unsubscribeLessons = db.collection("lessons").onSnapshot(snap => { lessons = snap.docs.map(d => ({ id: d.id, ...d.data() })); updateStats(); }, err => console.error("lessons listener", err));
+  unsubscribeGroups = db.collection("groups").onSnapshot(snap => { groups = snap.docs.map(d => ({ id: d.id, ...d.data() })); }, err => console.error("groups listener", err));
+}
+function startDataListeners(user, profile) {
+  stopListeners();
+  unsubscribeProfiles = db.collection("profiles").onSnapshot(snap => { users = snap.docs.map(d => ({ uid: d.id, ...d.data() })); updateStats(); renderTeachers(); if (currentProfile?.role === "teacher") refreshTeacher(); }, err => console.error("profiles listener", err));
+  unsubscribeLessons = db.collection("lessons").onSnapshot(snap => { lessons = snap.docs.map(d => ({ id: d.id, ...d.data() })); updateStats(); if (currentProfile?.role === "student") refreshStudent(); else if (currentProfile?.role === "teacher") refreshTeacher(); }, err => console.error("lessons listener", err));
+  unsubscribeGroups = db.collection("groups").onSnapshot(snap => {
+    groups = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (currentProfile?.role === "student") refreshStudent();
+    else if (currentProfile?.role === "teacher") refreshTeacher();
+  }, err => console.error("groups listener", err));
+  unsubscribeQuizzes = db.collection("quizzes").onSnapshot(snap => { quizzes = snap.docs.map(d => ({ id: d.id, ...d.data() })); if (currentProfile?.role === "student") refreshStudent(); else if (currentProfile?.role === "teacher") refreshTeacher(); }, err => console.error("quizzes listener", err));
+  if (profile.role === "student") unsubscribeResults = db.collection("results").where("studentId", "==", user.uid).onSnapshot(snap => { results = snap.docs.map(d => ({ id: d.id, ...d.data() })); refreshStudent(); }, err => console.error("results listener", err));
+  else unsubscribeResults = db.collection("results").where("teacherId", "==", user.uid).onSnapshot(snap => { results = snap.docs.map(d => ({ id: d.id, ...d.data() })); refreshTeacher(); }, err => console.error("results listener", err));
+}
+async function handleAuthState(user) {
+  stopListeners(); users = []; lessons = []; quizzes = []; results = []; groups = []; currentProfile = null;
+  if (!user) {
+    document.getElementById("authButtons").innerHTML = '<a class="btn-login" href="#" onclick="showView(\'auth\');return false;">تسجيل الدخول</a><a class="btn-signup" href="#" onclick="showView(\'auth\');return false;">إنشاء حساب</a>';
+    if (firebaseReady) startPublicListeners();
+    updateStats(); return;
+  }
+  try {
+    const doc = await db.collection("profiles").doc(user.uid).get();
+    if (!doc.exists) { await auth.signOut(); setAuthMessage("لم يتم العثور على ملف الحساب. تواصل مع إدارة المنصة.", true); return; }
+    currentProfile = { uid: user.uid, ...doc.data() };
+    document.getElementById("authButtons").innerHTML = '<a class="btn-login" href="#" onclick="openDashboard();return false;">لوحتي</a><a class="btn-signup" href="#" onclick="logout();return false;">خروج</a>';
+    startDataListeners(user, currentProfile); openDashboard();
+  } catch (error) { console.error(error); setAuthMessage(showServiceError(error, "تعذر تحميل بيانات الحساب."), true); }
+}
+function initFirebase() {
+  if (!window.SALA_FIREBASE_CONFIG || !window.SALA_FIREBASE_CONFIG.apiKey || window.SALA_FIREBASE_CONFIG.apiKey === "YOUR_API_KEY") {
+    const warning = document.createElement("div"); warning.style.cssText = "margin:14px auto;padding:12px 16px;max-width:900px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:10px;text-align:center";
+    warning.textContent = "تنبيه: لم يتم ربط Firebase بعد. أضف إعدادات مشروعك في firebase-config.js لتفعيل الحسابات والمزامنة.";
+    document.querySelector("main")?.prepend(warning); updateStats(); showView("home"); return;
+  }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(window.SALA_FIREBASE_CONFIG);
+    auth = firebase.auth(); db = firebase.firestore(); storage = firebase.storage(); firebaseReady = true;
+    auth.onAuthStateChanged(handleAuthState);
+  } catch (error) { console.error(error); alert("تعذر تشغيل Firebase. راجع إعدادات المشروع."); }
+}
+
+(function init() {
+  generateQuizQuestions();
+  updateStats();
+  initFirebase();
+})();
+
+</script>
+</body>
+</html>
